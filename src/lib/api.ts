@@ -62,7 +62,7 @@ export interface ServerHealth {
 }
 
 export const api = {
-  health: () => apiRequest<ServerHealth>('/api/health'),
+  health: () => apiRequest<ServerHealth>('/api/health', { cache: 'no-store' }),
 
   organiserLogin: (identifier: string, password: string) =>
     apiRequest<{

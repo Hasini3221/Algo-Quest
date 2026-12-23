@@ -35,6 +35,7 @@ const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL 
   .replace(/\/+$/, '');
 const SUPABASE_ANON_KEY = (
   process.env.SUPABASE_PUBLISHABLE_KEY ||
+  process.env.SUPABASE_ANON_KEY ||
   process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
   process.env.VITE_SUPABASE_ANON_KEY ||
   ''
@@ -1023,6 +1024,7 @@ app.get('/api/health', async (_req, res) => {
   if (supabaseAdmin && serviceRoleVerifyState === 'pending') {
     await verifyServiceRoleKeyOnce();
   }
+  res.set('Cache-Control', 'no-store');
   res.json({
     ok: true,
     supabaseConfigured: hasSupabaseClient,
@@ -1039,7 +1041,13 @@ app.get('/api/health', async (_req, res) => {
 // Organiser authentication (maps "AlgoZenith" display name to server-side email if configured)
 app.post('/api/auth/organiser-login', async (req, res) => {
   if (!supabaseAuthClient) {
-    res.status(503).json({ error: 'VITE_SUPABASE_ANON_KEY is not configured on the server.' });
+    const missing = [
+      !SUPABASE_URL ? 'SUPABASE_URL' : null,
+      !SUPABASE_ANON_KEY ? 'SUPABASE_PUBLISHABLE_KEY / VITE_SUPABASE_ANON_KEY' : null,
+    ].filter(Boolean);
+    res.status(503).json({
+      error: `Missing server Supabase configuration: ${missing.join(', ')}.`,
+    });
     return;
   }
 
@@ -2701,7 +2709,10 @@ export class ErrorOverlay extends HTMLElement {}
             ''
           );
         }
-        res.status(200).set({ 'Content-Type': 'text/html' }).end(html);
+        res
+          .status(200)
+          .set({ 'Content-Type': 'text/html', 'Cache-Control': 'no-store' })
+          .end(html);
       } catch (err) {
         vite.ssrFixStacktrace(err as Error);
         next(err);

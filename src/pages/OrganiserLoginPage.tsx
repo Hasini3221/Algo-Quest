@@ -38,16 +38,11 @@ export function OrganiserLoginPage({ onNavigate, onLoginSuccess }: OrganiserLogi
   const showSetupCard =
     healthChecked &&
     health !== null &&
-    (!isSupabaseConfigured || !health.supabaseConfigured || !health.serverRoleConfigured);
+    (!health.supabaseConfigured || !health.serverRoleConfigured);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-
-    if (showSetupCard) {
-      setError('Connect your Supabase environment variables before signing in.');
-      return;
-    }
 
     if (!identifier.trim() || !password) {
       setError('Enter both your organiser name or email and your password.');
