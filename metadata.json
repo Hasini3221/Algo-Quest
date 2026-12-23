@@ -1,0 +1,6 @@
+{
+  "name": "ALGO QUEST",
+  "description": "Think. Code. Compete. A multiplayer coding board game organised by AlgoZenith.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
