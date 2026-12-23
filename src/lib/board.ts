@@ -1,4 +1,4 @@
-import { SpecialTileConfig, TileType } from '../types/game';
+import type { SpecialTileConfig, TileType } from '../types/game.js';
 
 export interface BoardTile {
   index: number;
