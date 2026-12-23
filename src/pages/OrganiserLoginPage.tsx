@@ -15,21 +15,36 @@ export function OrganiserLoginPage({ onNavigate, onLoginSuccess }: OrganiserLogi
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [health, setHealth] = useState<ServerHealth | null>(null);
+  const [healthChecked, setHealthChecked] = useState(false);
 
   useEffect(() => {
+    let active = true;
     api
       .health()
-      .then((h) => setHealth(h))
-      .catch(() => setHealth(null));
+      .then((h) => {
+        if (active) setHealth(h);
+      })
+      .catch(() => {
+        if (active) setHealth(null);
+      })
+      .finally(() => {
+        if (active) setHealthChecked(true);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const configured = isSupabaseConfigured && (health?.serverRoleConfigured ?? false);
+  const showSetupCard =
+    healthChecked &&
+    health !== null &&
+    (!isSupabaseConfigured || !health.supabaseConfigured || !health.serverRoleConfigured);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    if (!configured) {
+    if (showSetupCard) {
       setError('Connect your Supabase environment variables before signing in.');
       return;
     }
@@ -164,7 +179,7 @@ export function OrganiserLoginPage({ onNavigate, onLoginSuccess }: OrganiserLogi
             </p>
           </div>
 
-          {!configured && (
+          {showSetupCard && (
             <div className="aq-card-flat p-5 bg-white space-y-3">
               <div className="text-sm font-semibold text-slate-900">
                 Supabase connection required
