@@ -12,6 +12,7 @@ import {
 import { BOARD_TILES, getTeamColor, isActiveGameStatus } from '../lib/board';
 import type { GameStateRecord, TeamRecord, TileType } from '../types/game';
 import { DiceFace } from './DiceFace';
+import { SubjectPopup, type SubjectPopupData } from './GamePopups';
 
 interface BoardViewProps {
   teams: TeamRecord[];
@@ -22,6 +23,7 @@ interface BoardViewProps {
   rolling?: boolean;
   previewMode?: boolean;
   remainingSeconds?: number | null;
+  subjectPopup?: SubjectPopupData | null;
 }
 
 function TileIcon({ type, className = 'w-4 h-4' }: { type: TileType; className?: string }) {
@@ -54,6 +56,7 @@ export function BoardView({
   rolling = false,
   previewMode = false,
   remainingSeconds = null,
+  subjectPopup = null,
 }: BoardViewProps) {
   const approvedTeams = teams.filter((t) => t.status === 'approved');
   const activeTeam = approvedTeams.find((t) => t.id === gameState?.active_team_id) ?? null;
@@ -174,8 +177,9 @@ export function BoardView({
         {/* Center courtyard */}
         <div
           style={{ gridRow: '2 / 7', gridColumn: '2 / 7' }}
-          className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 flex flex-col items-center justify-center text-center aq-subtle-grid overflow-hidden"
+          className="relative bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 flex flex-col items-center justify-center text-center aq-subtle-grid overflow-hidden"
         >
+          {!previewMode && <SubjectPopup popup={subjectPopup} />}
           {previewMode ? (
             <div className="space-y-3 max-w-[220px]">
               <div className="font-mono text-[10px] font-medium text-teal-700 tracking-wider">

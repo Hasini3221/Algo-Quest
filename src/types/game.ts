@@ -134,12 +134,25 @@ export interface GameStateRecord {
   questions_asked_count?: number;
 }
 
+export interface AnswerResultEvent {
+  id: string;
+  team_id: string;
+  team_name: string;
+  question_id: string;
+  selected_option: number | null;
+  is_correct: boolean;
+  coins_awarded: number;
+  reason: 'Correct Answer' | 'Incorrect Answer' | "Time's Up";
+  answered_at: string;
+}
+
 export interface PublicGameSnapshot {
   game: GameRecord;
   teams: TeamRecord[];
   gameState: GameStateRecord | null;
   currentQuestion: PublicQuestion | null;
   results: GameResultRecord[];
+  lastAnswerResult?: AnswerResultEvent | null;
   serverTime: string;
   totalConfiguredQuestions: number;
 }

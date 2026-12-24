@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { AlgoZenithLogo } from '../components/AlgoZenithLogo';
 import { BoardView } from '../components/BoardView';
+import { CoinResultPopup, useGamePopups } from '../components/GamePopups';
 import { LeaderboardPanel } from '../components/LeaderboardPanel';
 import { QrCodePanel } from '../components/QrCodePanel';
 import { GameConfigTab } from '../components/organiser/GameConfigTab';
@@ -233,9 +234,11 @@ export function OrganiserDashboardPage({
   const approvedTeams = snapshot?.teams.filter((t) => t.status === 'approved') ?? [];
   const rejectedTeams = snapshot?.teams.filter((t) => t.status === 'rejected') ?? [];
   const game = snapshot?.game ?? null;
+  const { subjectPopup, coinPopup } = useGamePopups(snapshot);
 
   return (
     <div className="min-h-screen bg-slate-50/70 flex flex-col lg:flex-row">
+      <CoinResultPopup popup={coinPopup} />
       {/* Sidebar */}
       <aside className="lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col shrink-0">
         <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between lg:block">
@@ -498,6 +501,7 @@ export function OrganiserDashboardPage({
                     gameState={snapshot?.gameState ?? null}
                     gameStatus={game.status}
                     remainingSeconds={remainingSeconds}
+                    subjectPopup={subjectPopup}
                   />
                 </div>
 

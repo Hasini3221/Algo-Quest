@@ -106,11 +106,27 @@
   background-size: 40px 40px;
 }
 
+@keyframes aq-popup-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-aq-popup-in {
+  animation: aq-popup-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-aq-fade-up,
   .animate-aq-dice-tumble,
   .animate-aq-token-hop,
-  .animate-aq-wheel-spin {
+  .animate-aq-wheel-spin,
+  .animate-aq-popup-in {
     animation: none !important;
     transition: none !important;
   }

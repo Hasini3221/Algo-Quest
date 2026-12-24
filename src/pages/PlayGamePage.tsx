@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, PauseCircle, Trophy, WifiOff, XCircle } from 'lucide-react';
 import { AlgoZenithLogo } from '../components/AlgoZenithLogo';
 import { BoardView } from '../components/BoardView';
+import { CoinResultPopup, useGamePopups } from '../components/GamePopups';
 import { LeaderboardPanel } from '../components/LeaderboardPanel';
 import { soundFx } from '../components/SoundFX';
 import { api } from '../lib/api';
@@ -182,9 +183,11 @@ export function PlayGamePage({ roomCode, onNavigate }: PlayGamePageProps) {
   const isMyTurn = Boolean(liveMyTeam && activeTeam && liveMyTeam.id === activeTeam.id);
   const answerLocked = Boolean(currentQuestion && submittedQuestionId === currentQuestion.id);
   const timerExpired = remainingSeconds !== null && remainingSeconds <= 0;
+  const { subjectPopup, coinPopup } = useGamePopups(snapshot);
 
   return (
     <div className="min-h-screen bg-slate-50/60 flex flex-col">
+      <CoinResultPopup popup={coinPopup} />
       {/* Compact Game Header */}
       <header className="sticky top-0 z-20 bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -294,6 +297,7 @@ export function PlayGamePage({ roomCode, onNavigate }: PlayGamePageProps) {
                 onRollDice={liveMyTeam ? handleRollDice : undefined}
                 rolling={rolling}
                 remainingSeconds={remainingSeconds}
+                subjectPopup={subjectPopup}
               />
             </div>
 

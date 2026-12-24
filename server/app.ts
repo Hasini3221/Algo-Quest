@@ -12,6 +12,7 @@ import {
   isQuestionTile,
 } from '../src/lib/board.js';
 import type {
+  AnswerResultEvent,
   GameRecord,
   GameResultRecord,
   GameStateRecord,
@@ -588,6 +589,7 @@ type PublicSnapshotData = {
   gameState: GameStateRecord | null;
   currentQuestion: PublicQuestion | null;
   results: GameResultRecord[];
+  lastAnswerResult: AnswerResultEvent | null;
   serverTime: string;
   totalConfiguredQuestions: number;
 };
@@ -667,16 +669,24 @@ async function fetchPublicSnapshotResult(
 
   const game = lookup.game;
 
-  const [teamsRes, stateRes, resultsRes, gqCountRes] = await Promise.all([
+  const [teamsRes, stateRes, resultsRes, gqCountRes, lastAnswerRes] = await Promise.all([
     admin.from('teams').select('*').eq('game_id', game.id).order('created_at', { ascending: true }),
     admin.from('game_state').select('*').eq('game_id', game.id).maybeSingle(),
     admin.from('game_results').select('*').eq('game_id', game.id).order('rank', { ascending: true }),
     admin.from('game_questions').select('id', { count: 'exact', head: true }).eq('game_id', game.id),
+    admin
+      .from('game_answers')
+      .select('id, team_id, question_id, selected_option, is_correct, coins_awarded, answered_at')
+      .eq('game_id', game.id)
+      .order('answered_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   if (teamsRes.error) console.warn('[room-lookup] teams read warning:', teamsRes.error.message);
   if (stateRes.error) console.warn('[room-lookup] game_state read warning:', stateRes.error.message);
   if (resultsRes.error) console.warn('[room-lookup] game_results read warning:', resultsRes.error.message);
+  if (lastAnswerRes.error) console.warn('[room-lookup] game_answers read warning:', lastAnswerRes.error.message);
 
   const teams = (teamsRes.data ?? []) as TeamRecord[];
   const gameState = (stateRes.data ?? null) as GameStateRecord | null;
@@ -704,6 +714,23 @@ async function fetchPublicSnapshotResult(
     team_name: teamNameMap.get(r.team_id) ?? 'Unknown team',
   }));
 
+  let lastAnswerResult: AnswerResultEvent | null = null;
+  if (lastAnswerRes.data) {
+    const a = lastAnswerRes.data;
+    const isTimeout = a.selected_option === null || a.selected_option === undefined;
+    lastAnswerResult = {
+      id: a.id,
+      team_id: a.team_id,
+      team_name: teamNameMap.get(a.team_id) ?? 'Unknown team',
+      question_id: a.question_id,
+      selected_option: isTimeout ? null : Number(a.selected_option),
+      is_correct: Boolean(a.is_correct),
+      coins_awarded: Number(a.coins_awarded ?? 0),
+      reason: isTimeout ? "Time's Up" : a.is_correct ? 'Correct Answer' : 'Incorrect Answer',
+      answered_at: a.answered_at,
+    };
+  }
+
   return {
     ok: true,
     snapshot: {
@@ -712,6 +739,7 @@ async function fetchPublicSnapshotResult(
       gameState,
       currentQuestion,
       results,
+      lastAnswerResult,
       serverTime: new Date().toISOString(),
       totalConfiguredQuestions: gqCountRes.count ?? 0,
     },
